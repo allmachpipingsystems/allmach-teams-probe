@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Allmach Teams capability probe</title>
+  <link rel="stylesheet" href="probe.css">
+  <!-- TeamsJS 2.59.0 from npm (MIT); sha384 matches the hash Microsoft publishes in the teams-js README -->
+  <script src="vendor/MicrosoftTeams-2.59.0.min.js" integrity="sha384-uF/e/QuPrfS8PQH8Tn/GHTrmwnGuEB7wAGqVCVj8Y39Fgwsz86rr5w4sZ1EN1ewZ"></script>
+  <script src="probe.js" defer></script>
+</head>
+<body>
+  <main id="probe-view">
+    <header>
+      <h1>Teams capability probe</h1>
+      <p class="sub">Tests what a Teams app can and cannot do on <em>this</em> device and in <em>this</em> place
+        (personal tab, meeting side panel, call side panel). Nothing is sent anywhere. Use <strong>Copy report</strong>
+        and paste it back to Claude.</p>
+      <div class="actions">
+        <button id="copy">Copy report</button>
+        <button id="rerun">Re-run automatic tests</button>
+      </div>
+      <p id="copy-status" class="sub" aria-live="polite"></p>
+    </header>
+
+    <section>
+      <h2>1. Where am I running?</h2>
+      <table id="context-table"></table>
+    </section>
+
+    <section>
+      <h2>2. Teams capabilities (isSupported in this host)</h2>
+      <p class="sub">Each row is a TeamsJS capability. "yes" means this Teams client offers it here.</p>
+      <table id="caps-table"></table>
+    </section>
+
+    <section>
+      <h2>3. Meeting / call APIs</h2>
+      <p class="sub">Only meaningful in a meeting or call side panel.</p>
+      <table id="meeting-table"></table>
+      <div class="actions">
+        <button id="speaking">Listen for "someone is speaking" (20 s)</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Device tests (click each; some ask for permission)</h2>
+      <div class="tests">
+        <div class="test">
+          <button id="t-mic">Microphone (5 s level meter)</button>
+          <p>Can the app hear <em>your</em> mic? During a call, try talking, and have the other person talk, to see if
+            their voice shows up. It shouldn't: the app only sees your own mic.</p>
+          <meter id="mic-meter" min="0" max="1" value="0"></meter>
+        </div>
+        <div class="test">
+          <button id="t-display">Capture screen + system audio</button>
+          <p>Can the app capture the call audio by sharing the screen or system sound?</p>
+        </div>
+        <div class="test">
+          <button id="t-record">Record mic for 5 s (MediaRecorder)</button>
+          <p>Can the app record audio itself while open?</p>
+          <audio id="playback" controls hidden></audio>
+        </div>
+        <div class="test">
+          <button id="t-mobile-audio">Teams audio recorder (mobile)</button>
+          <p>Teams' own "record audio" sheet (media.selectMedia). This records <em>your</em> voice note, not a call.</p>
+        </div>
+        <div class="test">
+          <button id="t-background">Background test (switch away for 30 s)</button>
+          <p>Start it, then go to another chat or app for 30 s and come back. Shows whether the app kept running.</p>
+        </div>
+        <div class="test">
+          <button id="t-local-app">Launch a local program (custom URL)</button>
+          <p>Tries <code>allmach-probe://test</code>. Teams apps cannot run commands; the most they can do is ask
+            the OS to open an app registered for a URL scheme (you would see a prompt, or nothing).</p>
+        </div>
+        <div class="test">
+          <button id="t-lna">Local network access permission</button>
+          <p>Whether this host lets the app talk to devices on the local network.</p>
+        </div>
+        <div class="test">
+          <button id="t-notify">Desktop notifications</button>
+          <p>Can the app show OS notifications?</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Log</h2>
+      <ol id="log"></ol>
+    </section>
+  </main>
+</body>
+</html>
